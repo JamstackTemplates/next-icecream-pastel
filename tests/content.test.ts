@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import {
   DAYS,
   creamery,
+  formatAddress,
   formatTime,
+  headline,
   openState,
   publicLinks,
   toMinutes,
@@ -51,12 +53,17 @@ function hasAtMostTwoDecimals(amount: number): boolean {
 
 test('creamery details, story, FAQs and links are valid', () => {
   assert.ok(creamery.name.trim().length > 0, 'creamery.name must be nonempty');
-  assert.ok(creamery.tagline.trim().length > 0, 'creamery.tagline must be nonempty');
+  assert.ok(headline.trim().length > 0, 'headline must be nonempty');
   assert.ok(creamery.introduction.trim().length > 0, 'creamery.introduction must be nonempty');
   assert.ok(creamery.story.length >= 2 && creamery.story.every(p => p.trim().length > 0), 'creamery.story must have nonempty paragraphs');
   assert.match(creamery.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'creamery.email must look like a public email address');
-  assert.ok(creamery.address.street.trim() && creamery.address.locality.trim() && creamery.address.country.trim(), 'creamery.address is incomplete');
-  assert.ok(creamery.directions.length > 0 && creamery.directions.every(d => d.trim().length > 0), 'creamery.directions must be nonempty');
+  const { address } = creamery;
+  if (address) {
+    assert.ok(address.street.trim() && address.locality.trim(), 'creamery.address needs a street and locality');
+    assert.match(address.country, /^[A-Z]{2}$/);
+    assert.match(formatAddress(address), /\S$/);
+  }
+  assert.ok(creamery.directions.every(d => d.trim().length > 0), 'each direction must be nonempty');
   assert.equal(creamery.faqs.length, 6, 'creamery.faqs must have six questions');
   for (const [i, faq] of creamery.faqs.entries()) {
     assert.ok(faq.question.trim().length > 0 && faq.answer.trim().length > 0, `FAQ #${i + 1} must have question and answer`);
@@ -76,7 +83,11 @@ test('creamery details, story, FAQs and links are valid', () => {
   assert.ok(publicLinks.every(link => link.url.startsWith('https://')));
 });
 
-test('opening hours cover all seven weekdays with valid times and closed-day omissions', () => {
+test('configured opening hours cover all seven weekdays with valid times and closed-day omissions', () => {
+  if (creamery.hours.length === 0) {
+    assert.deepEqual(openState('Monday', 12 * 60), { open: false });
+    return;
+  }
   assert.equal(creamery.hours.length, 7, 'creamery.hours must have 7 entries');
   const seenDays = new Set<string>();
   for (const entry of creamery.hours) {
@@ -97,17 +108,24 @@ test('opening hours cover all seven weekdays with valid times and closed-day omi
 });
 
 test('opening hours logic handles Monday closure, Sunday-to-Tuesday next opening, DST and overnight hours', () => {
+  const regularHours: OpeningHours[] = [
+    { day: 'Monday' },
+    { day: 'Tuesday', opens: '12:00', closes: '20:00' },
+    { day: 'Wednesday', opens: '12:00', closes: '20:00' },
+    { day: 'Sunday', opens: '12:00', closes: '19:00' },
+  ];
+
   // Monday is closed -> opens Tuesday at 12:00
-  const monday = openState('Monday', 13 * 60);
+  const monday = openState('Monday', 13 * 60, regularHours);
   assert.deepEqual(monday, { open: false, next: { day: 'Tuesday', opens: '12:00' } });
 
   // Sunday after 19:00 closing -> skips closed Monday, opens Tuesday at 12:00
-  const sundayClosed = openState('Sunday', 19 * 60);
+  const sundayClosed = openState('Sunday', 19 * 60, regularHours);
   assert.deepEqual(sundayClosed, { open: false, next: { day: 'Tuesday', opens: '12:00' } });
 
   // Opening inclusive, closing exclusive
-  assert.deepEqual(openState('Tuesday', 12 * 60), { open: true, closes: '20:00' });
-  assert.deepEqual(openState('Tuesday', 20 * 60), { open: false, next: { day: 'Wednesday', opens: '12:00' } });
+  assert.deepEqual(openState('Tuesday', 12 * 60, regularHours), { open: true, closes: '20:00' });
+  assert.deepEqual(openState('Tuesday', 20 * 60, regularHours), { open: false, next: { day: 'Wednesday', opens: '12:00' } });
   assert.equal(formatTime('12:00'), '12pm');
   assert.equal(formatTime('20:00'), '8pm');
 

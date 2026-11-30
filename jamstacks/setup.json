@@ -1,0 +1,395 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "description",
+      "headline",
+      "introduction",
+      "email"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Business name",
+        "maxLength": 100,
+        "ui": {
+          "autocomplete": "organization"
+        }
+      },
+      "description": {
+        "type": "string",
+        "title": "Search description",
+        "maxLength": 300,
+        "description": "Used in search and link previews.",
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "headline": {
+        "type": "string",
+        "title": "Homepage headline",
+        "maxLength": 120
+      },
+      "introduction": {
+        "type": "string",
+        "title": "Homepage introduction",
+        "maxLength": 500,
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "tagline": {
+        "type": "string",
+        "title": "Tagline",
+        "maxLength": 100,
+        "description": "Appears next to the business name on the homepage and in the footer."
+      },
+      "email": {
+        "type": "string",
+        "title": "Public email",
+        "maxLength": 254,
+        "format": "email",
+        "ui": {
+          "autocomplete": "email"
+        }
+      },
+      "phone": {
+        "type": "string",
+        "title": "Public phone",
+        "maxLength": 32,
+        "format": "tel",
+        "ui": {
+          "autocomplete": "tel"
+        }
+      },
+      "address": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Shop address",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "title": "Street address",
+            "maxLength": 200,
+            "ui": {
+              "autocomplete": "address-line1"
+            }
+          },
+          "addressLocality": {
+            "type": "string",
+            "title": "Town or city",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level2"
+            }
+          },
+          "addressRegion": {
+            "type": "string",
+            "title": "State or region",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level1"
+            }
+          },
+          "postalCode": {
+            "type": "string",
+            "title": "Postcode",
+            "maxLength": 30,
+            "ui": {
+              "autocomplete": "postal-code"
+            }
+          },
+          "addressCountry": {
+            "type": "string",
+            "title": "Country code",
+            "maxLength": 2,
+            "format": "country-code",
+            "ui": {
+              "autocomplete": "country"
+            }
+          }
+        },
+        "required": [
+          "streetAddress",
+          "addressLocality",
+          "addressCountry"
+        ]
+      },
+      "timeZone": {
+        "type": "string",
+        "title": "Time zone",
+        "maxLength": 80,
+        "format": "time-zone",
+        "ui": {
+          "widget": "time-zone"
+        }
+      },
+      "hours": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Opening hours",
+        "additionalProperties": false,
+        "properties": {
+          "monday": {
+            "type": "string",
+            "title": "Monday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          },
+          "tuesday": {
+            "type": "string",
+            "title": "Tuesday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          },
+          "wednesday": {
+            "type": "string",
+            "title": "Wednesday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          },
+          "thursday": {
+            "type": "string",
+            "title": "Thursday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          },
+          "friday": {
+            "type": "string",
+            "title": "Friday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          },
+          "saturday": {
+            "type": "string",
+            "title": "Saturday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          },
+          "sunday": {
+            "type": "string",
+            "title": "Sunday",
+            "maxLength": 11,
+            "format": "office-hours",
+            "ui": {
+              "placeholder": "12:00–20:00"
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": {
+    "content/creamery.ts": "e5b63bb42b9f2058398d9d59cd264ac0df798ac6e33bb577699203f78362c4e0",
+    "site.config.json": "26f2995d4f223b7856b156e92daf3ecd1de3a2e64409ff98f9230216ad84a029"
+  },
+  "bindings": {
+    "name": {
+      "file": "site.config.json",
+      "property": "name"
+    },
+    "description": {
+      "file": "site.config.json",
+      "property": "description"
+    },
+    "headline": {
+      "file": "content/creamery.ts",
+      "find": "\"A little cloud in every scoop.\"",
+      "format": "tsValue"
+    },
+    "introduction": {
+      "file": "content/creamery.ts",
+      "find": "\"A sunny neighbourhood scoop shop churning small batches of ice cream and fruit sorbets, scooped into cups, waffle cones or take-home tubs.\"",
+      "format": "tsValue"
+    },
+    "tagline": {
+      "file": "content/creamery.ts",
+      "find": "\"Small scoops. Soft afternoons.\"",
+      "format": "tsValue"
+    },
+    "email": {
+      "file": "content/creamery.ts",
+      "find": "\"hello@example.com\"",
+      "format": "tsValue"
+    },
+    "phone": {
+      "file": "content/creamery.ts",
+      "find": "\"(212) 555-0147\"",
+      "format": "tsValue"
+    },
+    "address": {
+      "file": "content/creamery.ts",
+      "find": "\"20 Times Square\\nNew York\\nNY\\n10036\\nUS\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "(?<streetAddress>[^\\n]*)\\n(?<addressLocality>[^\\n]*)\\n(?<addressRegion>[^\\n]*)\\n(?<postalCode>[^\\n]*)\\n(?<addressCountry>[^\\n]*)",
+        "fields": {
+          "streetAddress": "streetAddress",
+          "addressLocality": "addressLocality",
+          "addressRegion": "addressRegion",
+          "postalCode": "postalCode",
+          "addressCountry": "addressCountry"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "address.streetAddress"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressLocality"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressRegion"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.postalCode"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressCountry"
+            ]
+          }
+        ],
+        "unlessEmpty": [
+          "address.streetAddress"
+        ],
+        "empty": ""
+      }
+    },
+    "timeZone": {
+      "file": "site.config.json",
+      "property": "timeZone"
+    },
+    "hours": {
+      "file": "content/creamery.ts",
+      "find": "\"Tue 12:00–20:00; Wed 12:00–20:00; Thu 12:00–20:00; Fri 12:00–21:00; Sat 12:00–21:00; Sun 12:00–19:00\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Tue (?<tuesday>[0-9]{2}:[0-9]{2}–[0-9]{2}:[0-9]{2}); Wed (?<wednesday>[0-9]{2}:[0-9]{2}–[0-9]{2}:[0-9]{2}); Thu (?<thursday>[0-9]{2}:[0-9]{2}–[0-9]{2}:[0-9]{2}); Fri (?<friday>[0-9]{2}:[0-9]{2}–[0-9]{2}:[0-9]{2}); Sat (?<saturday>[0-9]{2}:[0-9]{2}–[0-9]{2}:[0-9]{2}); Sun (?<sunday>[0-9]{2}:[0-9]{2}–[0-9]{2}:[0-9]{2})",
+        "fields": {
+          "tuesday": "tuesday",
+          "wednesday": "wednesday",
+          "thursday": "thursday",
+          "friday": "friday",
+          "saturday": "saturday",
+          "sunday": "sunday"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "hours.monday"
+            ],
+            "prefix": "Mon "
+          },
+          {
+            "fields": [
+              "hours.tuesday"
+            ],
+            "prefix": "Tue "
+          },
+          {
+            "fields": [
+              "hours.wednesday"
+            ],
+            "prefix": "Wed "
+          },
+          {
+            "fields": [
+              "hours.thursday"
+            ],
+            "prefix": "Thu "
+          },
+          {
+            "fields": [
+              "hours.friday"
+            ],
+            "prefix": "Fri "
+          },
+          {
+            "fields": [
+              "hours.saturday"
+            ],
+            "prefix": "Sat "
+          },
+          {
+            "fields": [
+              "hours.sunday"
+            ],
+            "prefix": "Sun "
+          }
+        ],
+        "separator": "; ",
+        "unlessEmpty": [
+          "hours.monday",
+          "hours.tuesday",
+          "hours.wednesday",
+          "hours.thursday",
+          "hours.friday",
+          "hours.saturday",
+          "hours.sunday"
+        ],
+        "empty": ""
+      }
+    }
+  },
+  "textReplacements": [
+    {
+      "file": "content/creamery.ts",
+      "find": "\"Sample location — northeast corner of 7th Avenue and West 47th Street\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/creamery.ts",
+      "find": "[\n  'Set at the northeast corner of 7th Avenue and West 47th Street (sample landmark address).',\n  'A short walk from Times Sq–42 St subway station via 7th Avenue, or two blocks south from 49 St station.',\n]",
+      "whenChanged": [
+        "address"
+      ],
+      "replace": "[]"
+    }
+  ]
+}

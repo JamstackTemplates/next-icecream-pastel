@@ -2,7 +2,7 @@
 
 A static Next.js website template for independent scoop shops, gelaterias and small creameries, featuring a content-driven chilled flavour counter, scoop price rail, dairy-free ingredient markers, a twelve-month seasonal rotation, opening hours, directions and an optional Jamstacks contact component for party and catering enquiries.
 
-All business details, flavours, prices, hours and the sample address (`20 Times Square, New York, NY 10036`) are fictitious starting content. Replace them with your own details before publishing.
+The default business details, flavours, prices and opening hours are sample content. Review them for your shop before publishing.
 
 ## Pages
 
@@ -30,8 +30,8 @@ Most owner edits happen in two files under `content/` plus `site.config.json`:
 
 | What to change | Where to edit |
 | --- | --- |
-| Business name | `creamery.name` in `content/creamery.ts` and `name` in `site.config.json` |
-| Tagline, story, email, phone, address, directions, hours, FAQs | `content/creamery.ts` |
+| Business name and search description | `name` and `description` in `site.config.json` |
+| Homepage headline and introduction, tagline, story, email, phone, address, directions, hours, FAQs | `content/creamery.ts` |
 | Flavours, scoop prices, toppings, take-home tubs, `counterOrder`, `seasonalCalendar` | `content/menu.ts` |
 | Domain, time zone, Jamstacks site ID | `site.config.json` |
 
@@ -64,9 +64,9 @@ Every flavour in `content/menu.ts` follows the `FlavourItem` shape:
 
 ## Hours, time zone and map
 
-- Opening hours in `content/creamery.ts` use 24-hour local times (`"HH:MM"`). Omit `opens` and `closes` to mark a day closed.
-- The shop's IANA time zone (e.g. `America/New_York`) lives in `site.config.json` under `timeZone`. The live open/closed badge and optional "Planned this month" highlight are computed in the visitor's browser. Without JavaScript or a valid `timeZone`, the page displays neutral text.
-- Maps and directions use keyless Google Maps URLs in `lib/maps.ts` derived from `creamery.address`. The sample address (`20 Times Square`) is a public landmark used for demonstration only.
+- Set `openingSchedule` in `content/creamery.ts` to 24-hour local hours such as `Tue 12:00–20:00; Wed 12:00–20:00`. Omit closed days or leave the schedule empty to hide the hours.
+- The shop's IANA time zone (e.g. `Europe/London`) lives in `site.config.json` under `timeZone`. The live open/closed badge and optional "Planned this month" highlight are computed in the visitor's browser. Without JavaScript or a valid `timeZone`, the page displays neutral text.
+- Set `postalAddress` in `content/creamery.ts` to a single string with `\n` separators between street, city, region, postcode and two-letter country code. Keep the separator for an optional region or postcode that you omit. Clear the entire string to hide the address and map. Maps and directions use keyless Google Maps URLs derived from this address.
 
 ## Appearance, fonts and styling
 
@@ -82,14 +82,14 @@ The footer includes a small `jamstacks.net` credit link. It is your website — 
 
 ## Configuration
 
-`site.config.json` holds public deployment settings:
+`site.config.json` holds public website settings:
 
 ```json
 {
-  "name": "Cloudpetal Creamery",
+  "name": "Example Creamery",
   "description": "...",
-  "domain": "next-icecream-pastel.jamstacks.net",
-  "timeZone": "America/New_York",
+  "domain": "creamery.example",
+  "timeZone": "Europe/London",
   "jamstacks": {
     "siteId": "",
     "cdnUrl": "https://cdn.jamstacks.net"
@@ -135,9 +135,9 @@ If you configure a strict CSP on your host, allow:
 
 ## Before publishing
 
-1. Replace the sample business name, address, phone, email, flavours, prices and hours.
+1. Review the business name, address, phone, email, flavours, prices and hours.
 2. Update `domain` and `timeZone` in `site.config.json`.
-3. Regenerate `public/og.png` if you change the hero or branding.
+3. Replace the illustrated `public/og.png` if you want your own image for social previews.
 4. Run `npm run check` and verify the built site in light and dark mode.
 5. Remove any planning documents (such as `PLAN.md` or `PROMPT_TEMPLATE.md`) if present.
 

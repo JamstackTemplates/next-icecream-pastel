@@ -1,7 +1,24 @@
 // Creamery details. Edit this file to make the website yours.
-// Everything here is placeholder content for a fictitious scoop shop. The sample address is a
-// well-known public landmark (20 Times Square, New York) so the map has something to show; replace it with yours.
-// Plain strings only: text is rendered as text, never as HTML.
+import config from '../site.config.json' with { type: 'json' };
+
+const name = config.name.trim();
+
+export const headline: string = "A little cloud in every scoop.";
+export const introduction = "A sunny neighbourhood scoop shop churning small batches of ice cream and fruit sorbets, scooped into cups, waffle cones or take-home tubs.";
+export const tagline: string = "Small scoops. Soft afternoons.";
+export const publicEmail = "hello@example.com";
+export const publicPhone: string = "(212) 555-0147";
+
+// Street, locality, region, postal code and two-letter country code, separated by \n.
+export const postalAddress: string = "20 Times Square\nNew York\nNY\n10036\nUS";
+const addressNote: string = "Sample location — northeast corner of 7th Avenue and West 47th Street";
+const directions: string[] = [
+  'Set at the northeast corner of 7th Avenue and West 47th Street (sample landmark address).',
+  'A short walk from Times Sq–42 St subway station via 7th Avenue, or two blocks south from 49 St station.',
+];
+
+// Local hours by weekday, in 24-hour time. Omit closed days, or use an empty string to hide hours.
+export const openingSchedule: string = "Tue 12:00–20:00; Wed 12:00–20:00; Thu 12:00–20:00; Fri 12:00–21:00; Sat 12:00–21:00; Sun 12:00–19:00";
 
 export type Day = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 
@@ -76,10 +93,10 @@ export interface Creamery {
   story: string[];
   /** Public contact address. Choose an address you are happy to publish. */
   email: string;
-  /** Public phone number as written for people, e.g. "(212) 555-0147". Set to '' to hide it. */
+  /** Public phone number as written for people. Set to '' to hide it. */
   phone: string;
   /** Postal address used for Find us, map links and structured data. */
-  address: Address;
+  address: Address | null;
   /** How to find you using nearby streets and transit landmarks. */
   directions: string[];
   /** Local times in the creamery's time zone, which is set by `timeZone` in site.config.json. */
@@ -96,38 +113,36 @@ export interface Creamery {
   enquiries: EnquiriesConfig;
 }
 
+function parseAddress(value: string): Address | null {
+  if (!value) return null;
+  const [street, locality, region, postalCode, country] = value.split('\n');
+  return { street, locality, region, postalCode, country, note: addressNote };
+}
+
+function parseOpeningHours(schedule: string): OpeningHours[] {
+  if (!schedule) return [];
+  const entries = new Map(schedule.split('; ').map(entry => [entry.slice(0, 3), entry.slice(4)]));
+  return DAYS.map(day => {
+    const times = entries.get(day.slice(0, 3));
+    if (!times) return { day };
+    const [opens, closes] = times.split('–');
+    return { day, opens, closes };
+  });
+}
+
 export const creamery: Creamery = {
-  name: 'Cloudpetal Creamery',
-  tagline: 'Small scoops. Soft afternoons.',
-  introduction:
-    'A sunny neighbourhood scoop shop churning small batches of ice cream and fruit sorbets, scooped into cups, waffle cones or take-home tubs.',
+  name,
+  tagline,
+  introduction,
   story: [
-    'Cloudpetal Creamery began with a tiny tasting counter and a fondness for unhurried afternoons — the kind where choosing between two flavours is the biggest decision of the day.',
+    `${name} began with a tiny tasting counter and a fondness for unhurried afternoons — the kind where choosing between two flavours is the biggest decision of the day.`,
     'We churn in small batches each week with real fruit, toasted nuts and cocoa, keeping both dairy classics and plant-based sorbets on the board for a quick pause at the counter.',
   ],
-  email: 'hello@example.com',
-  phone: '(212) 555-0147',
-  address: {
-    street: '20 Times Square',
-    locality: 'New York',
-    region: 'NY',
-    postalCode: '10036',
-    country: 'US',
-    note: 'Sample location — northeast corner of 7th Avenue and West 47th Street',
-  },
-  directions: [
-    'Set at the northeast corner of 7th Avenue and West 47th Street (sample landmark address).',
-    'A short walk from Times Sq–42 St subway station via 7th Avenue, or two blocks south from 49 St station.',
-  ],
-  hours: [
-    { day: 'Monday' },
-    { day: 'Tuesday', opens: '12:00', closes: '20:00' },
-    { day: 'Wednesday', opens: '12:00', closes: '20:00' },
-    { day: 'Thursday', opens: '12:00', closes: '20:00' },
-    { day: 'Friday', opens: '12:00', closes: '21:00' },
-    { day: 'Saturday', opens: '12:00', closes: '21:00' },
-    { day: 'Sunday', opens: '12:00', closes: '19:00' },
-  ],
+  email: publicEmail,
+  phone: publicPhone,
+  address: parseAddress(postalAddress),
+  directions,
+  hours: parseOpeningHours(openingSchedule),
   notice: '',
   amenities: [
     {
@@ -201,8 +216,8 @@ export const creamery: Creamery = {
 export const publicLinks = creamery.links.filter(link => link.url.trim() !== '');
 
 /** Single-line postal address. */
-export function formatAddress(address = creamery.address): string {
-  return `${address.street}, ${address.locality}, ${address.region} ${address.postalCode}`;
+export function formatAddress(address: Address): string {
+  return [address.street, address.locality, [address.region, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 }
 
 /** "12:00" → "12pm", "20:00" → "8pm", "12:30" → "12:30pm". */

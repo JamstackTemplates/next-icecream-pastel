@@ -1,10 +1,9 @@
 import { FlavourTubArt } from '../components/flavour-tub-art';
-import { GoogleMap } from '../components/google-map';
 import { AmenityIcon, CounterDripEdge, ScoopCountIcon } from '../components/icons';
 import { OpenBadge } from '../components/open-badge';
 import { SiteLink } from '../components/site-link';
-import { TimeZoneNote } from '../components/time-zone-note';
-import { creamery, formatAddress, formatHours } from '../content/creamery';
+import { VisitingDetails } from '../components/visiting-details';
+import { creamery, headline } from '../content/creamery';
 import {
   BASES,
   allTakeHome,
@@ -17,7 +16,6 @@ import {
   seasonalCalendar,
   seasonalCalendarMeta,
 } from '../content/menu';
-import { mapDirectionsUrl, mapSearchUrl } from '../lib/maps';
 import { menuAnchor } from '../lib/paths';
 import { creameryStructuredData, jsonLd } from '../lib/structured-data';
 
@@ -28,7 +26,9 @@ const SEASONAL_HIGHLIGHTS = [
 ] as const;
 
 export default function HomePage() {
-  const address = formatAddress();
+  const { address, hours } = creamery;
+  const words = headline.trim().split(/\s+/);
+  const accentWord = words.pop();
 
   return (
     <div>
@@ -41,15 +41,15 @@ export default function HomePage() {
       <section className="wrap pt-6 pb-10 sm:pt-10">
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="eyebrow">{creamery.name} · {creamery.tagline}</p>
-            <OpenBadge fallback="Hours & visiting" />
+            <p className="eyebrow wrap-anywhere">{creamery.name}{creamery.tagline ? ` · ${creamery.tagline}` : ''}</p>
+            {hours.length > 0 && <OpenBadge fallback={address ? 'Hours & visiting' : 'Opening hours'} />}
           </div>
 
-          <h1 className="max-w-[16ch] text-[clamp(2.4rem,6vw,5.25rem)] leading-[1.02] text-ink">
-            A little cloud in every <span className="text-accent-ink">scoop.</span>
+          <h1 className="max-w-[16ch] wrap-anywhere text-[clamp(2.4rem,6vw,5.25rem)] leading-[1.02] text-ink">
+            {words.length > 0 && `${words.join(' ')} `}<span className="text-accent-ink">{accentWord}</span>
           </h1>
 
-          <p className="max-w-(--measure) text-[1.0625rem] text-muted">
+          <p className="max-w-(--measure) whitespace-pre-line text-[1.0625rem] text-muted">
             {creamery.introduction}
           </p>
 
@@ -69,16 +69,19 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center gap-3">
               <SiteLink href="/menu/" className="button">See all flavours</SiteLink>
-              <a href="#find-us" className="button-ghost">Find us</a>
+              {(address || hours.length > 0) && (
+                <a href="#find-us" className="button-ghost">{address ? 'Find us' : 'Opening hours'}</a>
+              )}
             </div>
           </div>
 
           {/* Compact visiting line before the rack */}
-          <p className="text-sm text-muted">
-            <span className="font-semibold text-ink">{creamery.address.street}, {creamery.address.locality}</span>
-            {' · '}
-            {creamery.address.note}
-          </p>
+          {address && (
+            <p className="text-sm text-muted">
+              <span className="font-semibold text-ink">{address.street}, {address.locality}</span>
+              {address.note && ` · ${address.note}`}
+            </p>
+          )}
         </div>
 
         {/* Signature Chilled Flavour Counter */}
@@ -125,62 +128,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Find us directly under the hero */}
-      <section id="find-us" aria-labelledby="find-us-heading" className="wrap scroll-mt-24 py-10">
-        <div className="grid gap-8 rounded-(--radius-frame) border border-rule bg-surface p-6 sm:p-8 lg:grid-cols-[1fr_1.15fr] lg:items-start">
-          <div className="space-y-5">
-            <div>
-              <p className="eyebrow">Find us</p>
-              <h2 id="find-us-heading" className="mt-2 text-3xl text-ink">Visit the counter</h2>
-              <p className="mt-2 font-semibold text-ink">{address}</p>
-              <p className="mt-1 text-sm text-muted">{creamery.address.note}</p>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <a
-                className="button"
-                href={mapDirectionsUrl(address)}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Get directions
-              </a>
-              <a
-                className="button-ghost"
-                href={mapSearchUrl(address)}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Open in Google Maps
-              </a>
-            </div>
-
-            <ul className="space-y-1.5 text-sm text-muted">
-              {creamery.directions.map(line => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-
-            <div className="border-t border-rule pt-4">
-              <h3 className="text-lg text-ink">Opening hours</h3>
-              <dl className="mt-2 space-y-1 text-sm tabular-nums">
-                {creamery.hours.map(entry => (
-                  <div key={entry.day} className="flex justify-between gap-4 max-w-xs">
-                    <dt className="font-medium text-ink">{entry.day}</dt>
-                    <dd className="text-muted">{formatHours(entry)}</dd>
-                  </div>
-                ))}
-              </dl>
-              <TimeZoneNote />
-              {creamery.notice ? (
-                <p className="mt-2 text-sm font-medium text-accent-ink">{creamery.notice}</p>
-              ) : null}
-            </div>
-          </div>
-
-          <GoogleMap />
-        </div>
-      </section>
+      <VisitingDetails />
 
       {/* 3. A year of little daydreams */}
       <section aria-labelledby="seasons-heading" className="wrap py-8">

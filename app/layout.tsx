@@ -11,20 +11,21 @@ import { site } from '../lib/site';
 import './tailwind.input.css';
 
 // Absolute URLs only when the deployed URL is known at build time. Never fall back to localhost.
+const title = creamery.tagline ? `${creamery.name} — ${creamery.tagline}` : creamery.name;
 const socialImage = site.url
-  ? [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `${creamery.name} — ${creamery.tagline}` }]
+  ? [{ url: `${site.url}/og.png`, width: 1200, height: 630, alt: `Illustrated ice cream cone for ${creamery.name}` }]
   : undefined;
 const description = site.description || creamery.introduction;
 
 export const metadata: Metadata = {
-  title: { default: `${creamery.name} — ${creamery.tagline}`, template: `%s — ${creamery.name}` },
+  title: { default: title, template: `%s — ${creamery.name}` },
   description,
   applicationName: site.name,
   ...(site.url ? { metadataBase: new URL(`${site.url}/`) } : {}),
   openGraph: {
     type: 'website',
     siteName: site.name,
-    title: `${creamery.name} — ${creamery.tagline}`,
+    title,
     description,
     ...(site.url ? { url: `${site.url}/` } : {}),
     images: socialImage,

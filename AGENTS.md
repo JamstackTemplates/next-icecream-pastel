@@ -11,9 +11,10 @@ This is a customer-owned Next.js website for an ice cream shop. Read [README.md]
 ## Structure and content
 
 - `content/menu.ts` owns scoop sizes/prices (`scoopPrices`), flavours, `counterOrder` (home counter lineup), `seasonalCalendar`, toppings/extras, take-home tubs and allergy/equipment notes. Most owner requests ("add a flavour", "mark pistachio scooped out", "change scoop price") are edits here only.
-- `content/creamery.ts` owns the business name, tagline, story, contact details, sample address, directions, opening hours (local times), notice, amenities, FAQs, social links and enquiry copy.
-- Keep the business name in `content/creamery.ts` (`creamery.name`) and `site.config.json` (`name`) only, so renaming is a two-line change.
-- The address in `content/creamery.ts` drives `#find-us`, Google Maps links/embed and `IceCreamShop` JSON-LD. Maps use keyless Google URLs from `lib/maps.ts`; never add a secret key, and keep the map lazy-loaded.
+- `content/creamery.ts` owns the homepage headline and introduction, tagline, story, contact details, postal address, directions, local opening hours, notice, amenities, FAQs, social links and enquiry copy.
+- Edit the business name and search description in `site.config.json`. The homepage, wordmark, footer and metadata read the configured name.
+- Jamstacks setup binds the top-level `headline`, `introduction`, `tagline`, `publicEmail`, `publicPhone`, `postalAddress` and `openingSchedule` literals in `content/creamery.ts`. Refresh reviewed hashes after editing them in the source template. When changing the sample address, update its note and directions too.
+- The address and hours in `content/creamery.ts` drive `#find-us`, the live badge and `IceCreamShop` JSON-LD. Maps use keyless Google URLs from `lib/maps.ts`; never add a secret key, and keep the map lazy-loaded.
 - The shop's time zone is the IANA `timeZone` in `site.config.json`. Change it there, never in `content/`. Without it, the hours badge and current-month highlight stay neutral.
 - Keep item and section ids unique, lowercase and hyphenated; they are page anchors. Use an existing `FlavourTone` and `FlavourPattern` instead of adding image files.
 - Keep content separate from `site.config.json`: Jamstacks may rewrite deployment fields there.
